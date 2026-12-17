@@ -607,3 +607,10 @@ main, .site-footer { position: relative; z-index: 2; }
   .stack-group { font-size: 9px; padding: 3px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .world-bg { display: none; } }
+
+
+/* Hero portrait is a single hanging card; keep the orbital elements visible around it. */
+.hero-scene { overflow: visible; }
+@media (max-width: 760px) {
+  .hero-scene { left: 0; right: 0; width: 100%; }
+}
