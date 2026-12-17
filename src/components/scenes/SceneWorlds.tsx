@@ -1,15 +1,12 @@
 'use client';
 
-import { Html, Sparkles, Float, useGLTF, useTexture } from '@react-three/drei';
+import { Html, Sparkles, Float, useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
   blobFragmentShader,
   blobVertexShader,
-  portraitFragmentShader,
-  portraitVertexShader,
-  shadowFragmentShader,
 } from '@/shaders/materials';
 import { stack } from '@/lib/content';
 import { HangingPortraitCard } from '@/components/scenes/HangingPortraitCard';
@@ -21,51 +18,6 @@ const BOOMBOX_URL =
 
 function useCompactScene() {
   return useThree((state) => state.size.width <= 760);
-}
-
-function PortraitMesh() {
-  const texture = useTexture('/me.png');
-  const pointer = useThree((state) => state.pointer);
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uMap: { value: texture },
-          uTime: { value: 0 },
-          uMouse: { value: new THREE.Vector2(0, 0) },
-        },
-        vertexShader: portraitVertexShader,
-        fragmentShader: portraitFragmentShader,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      }),
-    [texture],
-  );
-
-  texture.colorSpace = THREE.SRGBColorSpace;
-  useFrame((state, delta) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-    (material.uniforms.uMouse.value as THREE.Vector2).lerp(pointer, Math.min(1, delta * 1.8));
-  });
-
-  return (
-    <mesh position={[0, 0, 0.72]} scale={[2.15, 2.15, 1]} material={material}>
-      <planeGeometry args={[1, 1, 64, 64]} />
-    </mesh>
-  );
-}
-
-function PhotoShadow() {
-  const material = useMemo(
-    () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fragmentShader: shadowFragmentShader, vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }` }),
-    [],
-  );
-  return (
-    <mesh position={[0, -1.05, 0.18]} scale={[2.2, 0.5, 1]} material={material}>
-      <planeGeometry args={[1, 1]} />
-    </mesh>
-  );
 }
 
 function OrbitRings() {
@@ -163,7 +115,7 @@ function FloatingBoomBox() {
 export function HeroScene() {
   const compact = useCompactScene();
   const viewport = useThree((state) => state.viewport);
-  // Stage placement: portrait sits right on desktop, lower-centre on mobile; never over the copy.
+  // Keep the existing orbital world intact; the hanging card is now the sole hero portrait.
   const stage: [number, number, number] = compact ? [0.35, -viewport.height * 0.24, 0] : [viewport.width * 0.24, -0.1, 0];
   const stageScale = compact ? Math.min(0.95, viewport.width / 3.2) : 1;
   return (
@@ -173,8 +125,6 @@ export function HeroScene() {
       <pointLight position={[-3, -2, -2]} intensity={18} color="#16C784" />
       <group position={stage} scale={stageScale}>
         <OrbitRings />
-        <PhotoShadow />
-        <PortraitMesh />
         <FloatingBoomBox />
         <HangingPortraitCard compact={compact} />
         <Float speed={1.3} rotationIntensity={0.3} floatIntensity={0.22}>
