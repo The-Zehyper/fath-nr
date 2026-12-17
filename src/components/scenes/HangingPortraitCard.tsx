@@ -67,11 +67,11 @@ export function HangingPortraitCard({ compact }: HangingPortraitCardProps) {
   const portraitSource = useTexture(PORTRAIT_URL);
   const lanyardSource = useTexture(LANYARD_URL);
 
-  const modelScale = compact ? 1.12 : 1.48;
+  const modelScale = compact ? 1.02 : 1.38;
   const basePosition = useMemo(
     () => ({
-      x: compact ? 1.02 : Math.min(1.72, viewportWidth * 0.16),
-      y: compact ? -0.2 : -0.86,
+      x: compact ? 0.28 : Math.min(0.72, viewportWidth * 0.065),
+      y: compact ? -0.28 : -0.72,
       z: compact ? 1.42 : 1.52,
     }),
     [compact, viewportWidth],
