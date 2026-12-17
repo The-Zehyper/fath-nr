@@ -70,8 +70,8 @@ export function HangingPortraitCard({ compact }: HangingPortraitCardProps) {
   const modelScale = compact ? 1.02 : 1.38;
   const basePosition = useMemo(
     () => ({
-      x: compact ? 0.28 : Math.min(0.72, viewportWidth * 0.065),
-      y: compact ? -0.28 : -0.72,
+      x: compact ? -1.12 : Math.min(-0.02, viewportWidth * 0.015),
+      y: compact ? -0.08 : -0.58,
       z: compact ? 1.42 : 1.52,
     }),
     [compact, viewportWidth],
@@ -174,18 +174,20 @@ export function HangingPortraitCard({ compact }: HangingPortraitCardProps) {
     if (animationStart.current === null) animationStart.current = state.clock.elapsedTime;
     const elapsed = Math.max(0, state.clock.elapsedTime - animationStart.current);
     const damping = reducedMotion ? 0 : Math.exp(-elapsed * 1.72);
-    const settledSway = reducedMotion ? 0 : Math.min(1, Math.max(0, (elapsed - 1.35) / 0.8));
+    const settledSway = reducedMotion ? 0 : Math.min(1, Math.max(0, (elapsed - 1.15) / 0.9));
 
     // A damped spring gives the badge a clear drop, a soft rebound, then a tiny idle wobble.
     const drop = reducedMotion ? 0 : modelScale * 0.96 * damping * Math.cos(elapsed * 4.9);
     const drift = reducedMotion ? 0 : modelScale * 0.16 * damping * Math.sin(elapsed * 4.15);
     const idle = reducedMotion ? 0 : settledSway;
+    const idleSwing = Math.sin(elapsed * 1.55 + 0.35) * 0.042 * idle;
+    const idleTwist = Math.sin(elapsed * 1.12 + 0.8) * 0.026 * idle;
 
-    card.position.set(basePosition.x + drift, basePosition.y + drop + Math.sin(elapsed * 0.86) * 0.008 * idle, basePosition.z);
+    card.position.set(basePosition.x + drift + Math.sin(elapsed * 1.55 + 0.35) * 0.035 * idle, basePosition.y + drop + Math.sin(elapsed * 0.86) * 0.012 * idle, basePosition.z);
     card.rotation.set(
-      0.055 * damping * Math.sin(elapsed * 4.7) + Math.sin(elapsed * 0.78) * 0.008 * idle,
-      0.085 * damping * Math.sin(elapsed * 4.25) + Math.sin(elapsed * 0.66) * 0.012 * idle,
-      0.16 * damping * Math.cos(elapsed * 4.85) + Math.sin(elapsed * 0.92) * 0.014 * idle,
+      0.055 * damping * Math.sin(elapsed * 4.7) + Math.sin(elapsed * 1.38) * 0.018 * idle,
+      0.085 * damping * Math.sin(elapsed * 4.25) + idleTwist * 0.45,
+      0.16 * damping * Math.cos(elapsed * 4.85) + idleSwing + idleTwist,
     );
 
     scratch.topOffset.set(0, modelScale * 0.7, 0).applyQuaternion(card.quaternion);
