@@ -116,7 +116,7 @@ export function HeroScene() {
   const compact = useCompactScene();
   const viewport = useThree((state) => state.viewport);
   // Keep the existing orbital world intact; the hanging card is now the sole hero portrait.
-  const stage: [number, number, number] = compact ? [0.35, -viewport.height * 0.24, 0] : [viewport.width * 0.24, -0.1, 0];
+  const stage: [number, number, number] = compact ? [0.35, -viewport.height * 0.16, 0] : [viewport.width * 0.24, -0.1, 0];
   const stageScale = compact ? Math.min(0.95, viewport.width / 3.2) : 1;
   return (
     <>
